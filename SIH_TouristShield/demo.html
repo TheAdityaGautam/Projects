@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Tourist Safety System | Suraksha Yatra</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--dark);
+            line-height: 1.6;
+            background-color: #f8f9fa;
+        }
+        
+        .navbar {
+            background: var(--primary);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .hero-section {
+            background: linear-gradient(rgba(44, 62, 80, 0.8), rgba(44, 62, 80, 0.8)), url('https://images.unsplash.com/photo-1469474968028-56623f02e42e?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 100px 0;
+        }
+        
+        .feature-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: none;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 25px;
+            height: 100%;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .feature-icon {
+            width: 70px;
+            height: 70px;
+            background: rgba(52, 152, 219, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+        }
+        
+        .tech-pill {
+            display: inline-block;
+            background: var(--secondary);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            margin: 5px;
+            font-size: 0.9rem;
+        }
+        
+        .dashboard-preview {
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .section-title {
+            position: relative;
+            margin-bottom: 40px;
+            font-weight: 700;
+        }
+        
+        .section-title:after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 4px;
+            background: var(--secondary);
+            margin: 15px auto 0;
+            border-radius: 2px;
+        }
+        
+        .btn-primary {
+            background-color: var(--secondary);
+            border-color: var(--secondary);
+            padding: 12px 25px;
+            font-weight: 600;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2980b9;
+            border-color: #2980b9;
+        }
+        
+        footer {
+            background: var(--dark);
+            color: white;
+            padding: 60px 0 30px;
+        }
+        
+        .language-option {
+            display: inline-block;
+            padding: 5px 15px;
+            margin: 5px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .language-option:hover, .language-option.active {
+            background: var(--secondary);
+            color: white;
+            border-color: var(--secondary);
+        }
+        
+        .page-container {
+            display: none;
+        }
+        
+        .page-container.active {
+            display: block;
+        }
+        
+        .system-diagram {
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            display: block;
+        }
+        
+        .app-screen {
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin: 20px 0;
+            max-width: 300px;
+        }
+        
+        .dashboard-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 25px;
+            height: 100%;
+        }
+        
+        .risk-indicator {
+            display: inline-block;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+        
+        .risk-low {
+            background-color: var(--success);
+        }
+        
+        .risk-medium {
+            background-color: var(--warning);
+        }
+        
+        .risk-high {
+            background-color: var(--danger);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="#" onclick="showPage('home')">
+                <i class="fas fa-shield-alt me-2"></i>
+                <strong>Suraksha Yatra</strong>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showPage('home')">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showPage('digitalId')">Digital ID</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showPage('mobileApp')">Mobile App</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showPage('aiDetection')">AI Detection</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showPage('dashboard')">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showPage('iot')">IoT Integration</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Home Page -->
+    <div id="home" class="page-container active">
+        <!-- Hero Section -->
+        <section class="hero-section text-center">
+            <div class="container">
+                <h1 class="display-4 fw-bold mb-4">Smart Tourist Safety Monitoring & Response System</h1>
+                <p class="lead mb-5">Leveraging AI, Blockchain, and Geo-Fencing technologies to ensure tourist safety across India</p>
+                <button class="btn btn-primary btn-lg me-3" onclick="showPage('digitalId')">Get Digital ID</button>
+                <button class="btn btn-outline-light btn-lg" onclick="showPage('mobileApp')">Download App</button>
+            </div>
+        </section>
+
+        <!-- Problem Statement -->
+        <section class="py-5">
+            <div class="container">
+                <div class="row">
+                    <div class="col-lg-8 mx-auto">
+                        <h2 class="section-title text-center">The Challenge</h2>
+                        <p class="text-center">In regions where tourism is a key economic driver, ensuring the safety of visitors is paramount. Traditional policing and manual tracking methods are insufficient in remote and high-risk areas.</p>
+                        
+                        <div class="row mt-5">
+                            <div class="col-md-6">
+                                <div class="feature-card">
+                                    <div class="card-body text-center p-4">
+                                        <div class="feature-icon">
+                                            <i class="fas fa-exclamation-triangle fa-2x text-danger"></i>
+                                        </div>
+                                        <h4>Safety Concerns</h4>
+                                        <p>Tourists face risks in unfamiliar territories without adequate protection systems.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="feature-card">
+                                    <div class="card-body text-center p-4">
+                                        <div class="feature-icon">
+                                            <i class="fas fa-id-card fa-2x text-primary"></i>
+                                        </div>
+                                        <h4>Identity Verification</h4>
+                                        <p>Lack of secure, tamper-proof digital identification for tourists.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="feature-card">
+                                    <div class="card-body text-center p-4">
+                                        <div class="feature-icon">
+                                            <i class="fas fa-map-marked-alt fa-2x text-warning"></i>
+                                        </div>
+                                        <h4>Location Tracking</h4>
+                                        <p>Difficulty in monitoring tourist movements in remote areas.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="feature-card">
+                                    <div class="card-body text-center p-4">
+                                        <div class="feature-icon">
+                                            <i class="fas fa-comments fa-2x text-info"></i>
+                                        </div>
+                                        <h4>Language Barriers</h4>
+                                        <p>Limited support for multilingual communication in emergencies.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Solution Overview -->
+        <section class="py-5 bg-light">
+            <div class="container">
+                <h2 class="section-title text-center">Our Integrated Solution</h2>
+                
+                <div class="text-center mb-5">
+                    <img src="https://images.unsplash.com/photo-1533750349088-cd871a92f312?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="System Diagram" class="system-diagram img-fluid">
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-3 col-6 text-center mb-4">
+                        <div class="feature-icon">
+                            <i class="fas fa-link fa-2x text-primary"></i>
+                        </div>
+                        <h5>Blockchain ID</h5>
+                        <p class="small">Secure digital identity verification</p>
+                    </div>
+                    <div class="col-md-3 col-6 text-center mb-4">
+                        <div class="feature-icon">
+                            <i class="fas fa-mobile-alt fa-2x text-primary"></i>
+                        </div>
+                        <h5>Mobile App</h5>
+                        <p class="small">Tourist safety application</p>
+                    </div>
+                    <div class="col-md-3 col-6 text-center mb-4">
+                        <div class="feature-icon">
+                            <i class="fas fa-brain fa-2x text-primary"></i>
+                        </div>
+                        <h5>AI Monitoring</h5>
+                        <p class="small">Anomaly detection system</p>
+                    </div>
+                    <div class="col-md-3 col-6 text-center mb-4">
+                        <div class="feature-icon">
+                            <i class="fas fa-chart-line fa-2x text-primary"></i>
+                        </div>
+                        <h5>Dashboard</h5>
+                        <p class="small">Real-time monitoring platform</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Technology Stack -->
+        <section class="py-5">
+            <div class="container">
+                <h2 class="section-title text-center">Technology Stack</h2>
+                
+                <div class="row">
+                    <div class="col-md-4 text-center mb-4">
+                        <i class="fab fa-ethereum fa-3x text-primary mb-3"></i>
+                        <h4>Blockchain</h4>
+                        <p>Secure, tamper-proof digital identity and transaction records</p>
+                        <div>
+                            <span class="tech-pill">Digital ID</span>
+                            <span class="tech-pill">Smart Contracts</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-center mb-4">
+                        <i class="fas fa-robot fa-3x text-primary mb-3"></i>
+                        <h4>Artificial Intelligence</h4>
+                        <p>Behavior analysis and anomaly detection for tourist safety</p>
+                        <div>
+                            <span class="tech-pill">Machine Learning</span>
+                            <span class="tech-pill">Pattern Recognition</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-center mb-4">
+                        <i class="fas fa-map-marked-alt fa-3x text-primary mb-3"></i>
+                        <h4>Geo-Fencing</h4>
+                        <p>Virtual boundaries with real-time alert systems</p>
+                        <div>
+                            <span class="tech-pill">GPS Tracking</span>
+                            <span class="tech-pill">Location Services</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-center mb-4">
+                        <i class="fas fa-cloud fa-3x text-primary mb-3"></i>
+                        <h4>Cloud Computing</h4>
+                        <p>Scalable infrastructure for data processing and storage</p>
+                        <div>
+                            <span class="tech-pill">Data Analytics</span>
+                            <span class="tech-pill">Real-time Processing</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-center mb-4">
+                        <i class="fas fa-broadcast-tower fa-3x text-primary mb-3"></i>
+                        <h4>IoT Integration</h4>
+                        <p>Wearable devices for enhanced safety monitoring</p>
+                        <div>
+                            <span class="tech-pill">Smart Bands</span>
+                            <span class="tech-pill">Sensors</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-center mb-4">
+                        <i class="fas fa-lock fa-3x text-primary mb-3"></i>
+                        <h4>End-to-End Encryption</h4>
+                        <p>Military-grade security for all data transmissions</p>
+                        <div>
+                            <span class="tech-pill">Data Protection</span>
+                            <span class="tech-pill">Privacy</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Call to Action -->
+        <section class="py-5 bg-primary text-white">
+            <div class="container text-center">
+                <h2 class="mb-4">Ready to Experience Secure Tourism?</h2>
+                <p class="lead mb-4">Join thousands of tourists who travel with confidence using our safety system</p>
+                <button class="btn btn-light btn-lg me-3" onclick="showPage('digitalId')">Register Now</button>
+                <button class="btn btn-outline-light btn-lg" onclick="showPage('mobileApp')">Learn More</button>
+            </div>
+        </section>
+    </div>
+
+    <!-- Digital ID Page -->
+    <div id="digitalId" class="page-container">
+        <div class="container py-5">
+            <div class="row">
+                <div class="col-lg-8 mx-auto">
+                    <button class="btn btn-outline-primary mb-4" onclick="showPage('home')">
+                        <i class="fas fa-arrow-left me-2"></i>Back to Home
+                    </button>
+                    
+                    <h2 class="section-title">Blockchain-based Digital ID</h2>
+                    <p class="lead">A secure digital identity system for tourists that ensures privacy and authenticity.</p>
+                    
+                    <div class="row mt-5">
+                        <div class="col-md-6">
+                            <div class="feature-card">
+                                <div class="card-body p-4">
+                                    <div class="feature-icon">
+                                        <i class="fas fa-fingerprint fa-2x text-primary"></i>
+                                    </div>
+                                    <h4>Secure Verification</h4>
+                                    <p>Biometric and document-based verification for secure identity issuance.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="feature-card">
+                                <div class="card-body p-4">
+                                    <div class="feature-icon">
+                                        <i class="fas fa-calendar-alt fa-2x text-primary"></i>
+                                    </div>
+                                    <h4>Temporal Validity</h4>
+                                    <p>IDs are automatically invalidated after the trip duration expires.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

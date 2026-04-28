@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document Access - Suraksha Yatra</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--dark);
+            min-height: 100vh;
+        }
+        
+        .navbar {
+            background: var(--primary);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .document-container {
+            padding: 2rem 0;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .document-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: none;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 25px;
+            height: 100%;
+        }
+        
+        .document-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .document-header {
+            background: var(--primary);
+            color: white;
+            padding: 20px;
+        }
+        
+        .document-body {
+            padding: 25px;
+        }
+        
+        .document-icon {
+            font-size: 2.5rem;
+            color: var(--secondary);
+            margin-bottom: 15px;
+        }
+        
+        .validity-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--success);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .expiring-badge {
+            background: var(--warning);
+        }
+        
+        .expired-badge {
+            background: var(--danger);
+        }
+        
+        .progress-bar-container {
+            background: #f1f1f1;
+            border-radius: 10px;
+            height: 10px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: var(--success);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+        
+        .warning-bar {
+            background: var(--warning);
+        }
+        
+        .danger-bar {
+            background: var(--danger);
+        }
+        
+        .topup-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 25px;
+        }
+        
+        .topup-option {
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .topup-option:hover, .topup-option.selected {
+            border-color: var(--secondary);
+            background: rgba(52, 152, 219, 0.05);
+        }
+        
+        .topup-option.selected {
+            border-width: 3px;
+        }
+        
+        .payment-method {
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .payment-method:hover, .payment-method.selected {
+            border-color: var(--secondary);
+        }
+        
+        .btn-primary {
+            background-color: var(--secondary);
+            border-color: var(--secondary);
+            padding: 12px 25px;
+            font-weight: 600;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2980b9;
+            border-color: #2980b9;
+        }
+        
+        footer {
+            background: var(--dark);
+            color: white;
+            padding: 40px 0;
+            margin-top: 50px;
+        }
+        
+        .security-banner {
+            background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 15px 0;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .countdown-timer {
+            background: var(--dark);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            display: inline-block;
+            margin: 10px 0;
+        }
+        
+        .feature-icon {
+            width: 60px;
+            height: 60px;
+            background: rgba(52, 152, 219, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+        }
+        
+        .pricing-table {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .pricing-table:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .pricing-header {
+            background: var(--primary);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .pricing-body {
+            padding: 25px;
+        }
+        
+        .pricing-features {
+            list-style: none;
+            padding: 0;
+            margin: 20px 0;
+        }
+        
+        .pricing-features li {
+            padding: 8px 0;
+            border-bottom: 1px solid #f1f1f1;
+        }
+        
+        .pricing-features li:last-child {
+            border-bottom: none;
+        }
+        
+        .pricing-features li i {
+            color: var(--success);
+            margin-right: 10px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-shield-alt me-2"></i>
+                <strong>Suraksha Yatra</strong>
+            </a>
+            <div class="ms-auto">
+                <a href="index.html" class="btn btn-outline-light">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Main Site
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Security Banner -->
+    <div class="security-banner">
+        <div class="container">
+            <i class="fas fa-lock me-2"></i>
+            Your documents are secured with blockchain technology and end-to-end encryption
+        </div>
+    </div>
+
+    <!-- Document Access Section -->
+    <div class="document-container">
+        <div class="container">
+            <div class="row mb-5">
+                <div class="col-lg-8 mx-auto text-center">
+                    <h1 class="display-5 fw-bold mb-3">Secure Document Access</h1>
+                    <p class="lead">Access your digital travel documents securely during your trip. Your documents are protected with blockchain technology and available for a limited time.</p>
+                    
+                    <div class="countdown-timer">
+                        <i class="fas fa-clock me-2"></i>
+                        <span id="countdown">3 days, 12:45:32 remaining</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Account Status -->
+            <div class="row mb-5">
+                <div class="col-md-8 mx-auto">
+                    <div class="topup-card">
+                        <div class="row align-items-center">
+                            <div class="col-md-8">
+                                <h4>Your Document Access Plan</h4>
+                                <p class="mb-2">Access valid for: <strong>3 days remaining</strong></p>
+                                <div class="progress-bar-container">
+                                    <div class="progress-bar warning-bar" style="width: 40%;"></div>
+                                </div>
+                                <p class="small text-muted">Expires on: October 28, 2023 at 11:59 PM</p>
+                            </div>
+                            <div class="col-md-4 text-center">
+                                <button class="btn btn-primary btn-lg" data-bs-toggle="modal" data-bs-target="#topupModal">
+                                    <i class="fas fa-plus-circle me-2"></i>Top Up
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Documents Grid -->
+            <h3 class="mb-4">Your Travel Documents</h3>
+            <div class="row g-4">
+                <!-- Passport -->
+                <div class="col-md-6 col-lg-4">
+                    <div class="document-card">
+                        <div class="validity-badge">Valid</div>
+                        <div class="document-body text-center">
+                            <i class="fas fa-passport document-icon"></i>
+                            <h4>Passport</h4>
+                            <p class="text-muted">International travel identification document</p>
+                            <div class="d-grid gap-2">
+                                <button class="btn btn-outline-primary">
+                                    <i class="fas fa-eye me-2"></i>View Document
+                                </button>
+                                <button class="btn btn-outline-secondary">
+                                    <i class="fas fa-download me-2"></i>Download
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Visa -->
+                <div class="col-md-6 col-lg-4">
+                    <div class="document-card">
+                        <div class="validity-badge expiring-badge">Expiring Soon</div>
+                        <div class="document-body text-center">
+                            <i class="fas fa-stamp document-icon"></i>
+                            <h4>Visa</h4>
+                            <p class="text-muted">Entry permit for your destination country</p>
+                            <div class="d-grid gap-2">
+                                <button class="btn btn-outline-primary">
+                                    <i class="fas fa-eye me-2"></i>View Document
+                                </button>
+                                <button class="btn btn-outline-secondary">
+                                    <i class="fas fa-download me-2"></i>Download
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- ID Card -->
+                <div class="col-md-6 col-lg-4">
+                    <div class="document-card">
+                        <div class="validity-badge">Valid</div>
+                        <div class="document-body text-center">
+                            <i class="fas fa-id-card document-icon"></i>
+                            <h4>ID Card</h4>
+                            <p class="text-muted">Government-issued identification</p>
+                            <div class="d-grid gap-2">
+                                <button class="btn btn-outline-primary">
+                                    <i class="fas fa-eye me-2"></i>View Document
+                                </button>
+                                <button class="btn btn-outline-secondary">
+                                    <i class="fas fa-download me-2"></i>Download
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Travel Insurance -->
+                <div class="col-md-6 col-lg-4">
+                    <div class="document-card">
+                        <div class="validity-badge">Valid</div>
+                        <div class="document-body text-center">
+                            <i class="fas fa-file-medical document-icon"></i>
+                            <h4>Travel Insurance</h4>
+                            <p class="text-muted">Health and travel coverage policy</p>
+                            <div class="d-grid gap-2">
+                                <button class="btn btn-outline-primary">
+                                    <i class="fas fa-eye me-2"></i>View Document
+                                </button>
+                                <button class="btn btn-outline-secondary">
+                                    <i class="fas fa-download me-2"></i>Download
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Itinerary -->
+                <div class="col-md-6 col-lg-4">
+                    <div class="document-card">
+                        <div class="validity-badge">Valid</div>
+                        <div class="document-body text-center">
+                            <i class="fas fa-route document-icon"></i>
+                            <h4>Travel Itinerary</h4>
+                            <p class="text-muted">Your flight and accommodation details</p>
+                            <div class="d-grid gap-2">
+                                <button class="btn btn-outline-primary">
+                                    <i class="fas fa-eye me-2"></i>View Document
+                                </button>
+                                <button class="btn btn-outline-secondary">
+                                    <i class="fas fa-download me-2"></i>Download
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Vaccination Certificate -->
+                <div class="col-md-6 col-lg-4">
+                    <div class="document-card">
+                        <div class="validity-badge expired-badge">Expired</div>
+                        <div class="document-body text-center">
+                            <i class="fas fa-syringe document-icon"></i>
+                            <h4>Vaccination Certificate</h4>
+                            <p class="text-muted">Health vaccination records</p>
+                            <div class="d-grid gap-2">
+                                <button class="btn btn-outline-primary" disabled>
+                                    <i class="fas fa-eye me-2"></i>Renew to View
+                                </button>
+                                <button class="btn btn-outline-secondary" disabled>
+                                    <i class="fas fa-download me-2"></i>Renew to Download
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Security Features -->
+            <div class="row mt-5">
+                <div class="col-lg-10 mx-auto">
+                    <div class="topup-card">
+                        <h3 class="text-center mb-4">Security Features</h3>
+                        <div class="row">
+                            <div class="col-md-4 text-center mb-4">
+                                <div class="feature-icon">
+                                    <i class="fas fa-lock fa-2x text-primary"></i>
+                                </div>
+                                <h5>Blockchain Protection</h5>
+                                <p class="text-muted">All documents are secured with blockchain technology</p>
+                            </div>
+                            <div class="col-md-4 text-center mb-4">
+                                <div class="feature-icon">
+                                    <i class="fas fa-shield-alt fa-2x text-primary"></i>
+                                </div>
+                                <h5>End-to-End Encryption</h5>
+                                <p class="text-muted">Your data is encrypted both in transit and at rest</p>
+                            </div>
+                            <div class="col-md-4 text-center mb-4">
+                                <div class="feature-icon">
+                                    <i class="fas fa-clock fa-2x text-primary"></i>
+                                </div>
+                                <h5>Time-Limited Access</h5>
+                                <p class="text-muted">Documents automatically expire after your trip</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Pricing Section -->
+            <div class="row mt-5">
+                <div class="col-12 text-center mb-5">
+                    <h2>Affordable Access Plans</h2>
+                    <p class="lead">Choose the plan that works best for your travel needs</p>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="pricing-table">
+                        <div class="pricing-header">
+                            <h4>7-Day Access</h4>
+                            <h2>₹199</h2>
+                            <p>Ideal for short trips</p>
+                        </div>
+                        <div class="pricing-body">
+                            <ul class="pricing-features">
+                                <li><i class="fas fa-check"></i> Full document access</li>
+                                <li><i class="fas fa-check"></i> Secure cloud storage</li>
+                                <li><i class="fas fa-check"></i> Download capability</li>
+                                <li><i class="fas fa-check"></i> 24/7 support</li>
+                            </ul>
+                            <div class="d-grid">
+                                <button class="btn btn-outline-primary">Select Plan</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="pricing-table">
+                        <div class="pricing-header" style="background: var(--secondary);">
+                            <h4>15-Day Access</h4>
+                            <h2>₹299</h2>
+                            <p>Most popular option</p>
+                        </div>
+                        <div class="pricing-body">
+                            <ul class="pricing-features">
+                                <li><i class="fas fa-check"></i> Everything in 7-Day plan</li>
+                                <li><i class="fas fa-check"></i> Extended access period</li>
+                                <li><i class="fas fa-check"></i> Priority support</li>
+                                <li><i class="fas fa-check"></i> Document sharing</li>
+                            </ul>
+                            <div class="d-grid">
+                                <button class="btn btn-primary">Select Plan</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="pricing-table">
+                        <div class="pricing-header">
+                            <h4>30-Day Access</h4>
+                            <h2>₹499</h2>
+                            <p>For extended travels</p>
+                        </div>
+                        <div class="pricing-body">
+                            <ul class="pricing-features">
+                                <li><i class="fas fa-check"></i> Everything in 15-Day plan</li>
+                                <li><i class="fas fa-check"></i> Longest access period</li>
+                                <li><i class="fas fa-check"></i> Multi-device access</li>
+                                <li><i class="fas fa-check"></i> Backup recovery</li>
+                            </ul>
+                            <div class="d-grid">
+                                <button class="btn btn-outline-primary">Select Plan</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Up Modal -->
+    <div class="modal fade" id="topupModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Extend Your Document Access</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-muted">Select a plan to extend access to your travel documents</p>
+                    
+                    <h5 class="mb-3">Select Duration</h5>
+                    <div class="row mb-4">
+                        <div class="col-md-4">
+                            <div class="topup-option" onclick="selectOption(this)">
+                                <h5>7 Days</h5>
+                                <p class="text-muted">₹ 199</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="topup-option selected" onclick="selectOption(this)">
+                                <h5>15 Days</h5>
+                                <p class="text-muted">₹ 299</p>
+                                <span class="badge bg-primary">Popular</span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="topup-option" onclick="selectOption(this)">
+                                <h5>30 Days</h5>
+                                <p class="text-muted">₹ 499</p>
+                                <span class="badge bg-success">Best Value</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <h5 class="mb-3">Payment Method</h5>
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="payment-method selected" onclick="selectPayment(this)">
+                                <i class="fab fa-google-pay fa-2x me-2"></i>
+                                <span>Google Pay</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="payment-method" onclick="selectPayment(this)">
+                                <i class="fab fa-paypal fa-2x me-2"></i>
+                                <span>PayPal</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="payment-method" onclick="selectPayment(this)">
+                                <i class="fas fa-credit-card fa-2x me-2"></i>
+                                <span>Credit/Debit Card</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="payment-method" onclick="selectPayment(this)">
+                                <i class="fas fa-university fa-2x me-2"></i>
+                                <span>Net Banking</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-check mb-4">
+                        <input class="form-check-input" type="checkbox" id="termsCheck">
+                        <label class="form-check-label" for="termsCheck">
+                            I agree to the <a href="#">terms and conditions</a>
+                        </label>
+                    </div>
+                    
+                    <div class="d-grid">
+                        <button class="btn btn-primary btn-lg">
+                            <i class="fas fa-lock me-2"></i>Pay Securely
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6 mb-4">
+                    <h5>Suraksha Yatra</h5>
+                    <p>Secure document access for travelers. Your safety is our priority.</p>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <h5>Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#" class="text-light">Help Center</a></li>
+                        <li><a href="#" class="text-light">Privacy Policy</a></li>
+                        <li><a href="#" class="text-light">Terms of Service</a></li>
+                        <li><a href="#" class="text-light">Contact Us</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <h5>Connect With Us</h5>
+                    <div class="d-flex gap-3 mt-3">
+                        <a href="#" class="text-light"><i class="fab fa-facebook-f fa-lg"></i></a>
+                        <a href="#" class="text-light"><i class="fab fa-twitter fa-lg"></i></a>
+                        <a href="#" class="text-light"><i class="fab fa-instagram fa-lg"></i></a>
+                        <a href="#" class="text-light"><i class="fab fa-linkedin-in fa-lg"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-12 text-center mt-4">
+                    <p class="mb-0">&copy; 2023 Suraksha Yatra. All rights reserved.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap & JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Function to select top-up options
+        function selectOption(element) {
+            document.querySelectorAll('.topup-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            element.classList.add('selected');
+        }
+        
+        // Function to select payment methods
+        function selectPayment(element) {
+            document.querySelectorAll('.payment-method').forEach(method => {
+                method.classList.remove('selected');
+            });
+            element.classList.add('selected');
+        }
+        
+        // Countdown timer simulation
+        function updateCountdown() {
+            const countdownElement = document.getElementById('countdown');
+            if (countdownElement) {
+                // This would normally calculate based on actual expiration date
+                countdownElement.textContent = '3 days, 12:45:32 remaining';
+            }
+        }
+        
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            updateCountdown();
+            
+            // Set up event listeners for top-up modal
+            const topUpButton = document.querySelector('[data-bs-target="#topupModal"]');
+            if (topUpButton) {
+                topUpButton.addEventListener('click', function() {
+                    // Reset selections when modal opens
+                    document.querySelectorAll('.topup-option').forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    document.querySelectorAll('.topup-option')[1].classList.add('selected');
+                    
+                    document.querySelectorAll('.payment-method').forEach(method => {
+                        method.classList.remove('selected');
+                    });
+                    document.querySelectorAll('.payment-method')[0].classList.add('selected');
+                });
+            }
+        });
+    </script>
+</body>
+</html>

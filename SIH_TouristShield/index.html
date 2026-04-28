@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tourist Shield - Smart Tourist Safety System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        .navbar {
+            background: var(--primary);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            padding: 15px 0;
+        }
+        
+        .hero-section {
+            background: linear-gradient(rgba(44, 62, 80, 0.85), rgba(44, 62, 80, 0.85)), url('https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?ixlib=rb-4.0.3') center/cover;
+            color: white;
+            padding: 120px 0 100px;
+            text-align: center;
+        }
+        
+        .section {
+            padding: 80px 0;
+        }
+        
+        .section-title {
+            position: relative;
+            padding-bottom: 20px;
+            margin-bottom: 40px;
+            text-align: center;
+            font-weight: 700;
+        }
+        
+        .section-title:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 4px;
+            background: var(--secondary);
+            border-radius: 2px;
+        }
+        
+        .feature-card {
+            border-radius: 12px;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: none;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
+            height: 100%;
+            margin-bottom: 25px;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.12);
+        }
+        
+        .feature-img {
+            height: 200px;
+            object-fit: cover;
+            width: 100%;
+        }
+        
+        .impact-card {
+            text-align: center;
+            padding: 30px 20px;
+            border-radius: 12px;
+            background: white;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.06);
+            height: 100%;
+            transition: transform 0.3s ease;
+        }
+        
+        .impact-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .impact-icon {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: var(--secondary);
+        }
+        
+        .dashboard-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+        
+        .dashboard-header {
+            background: var(--primary);
+            color: white;
+            padding: 20px;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        }
+        
+        .app-screen {
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+            max-width: 100%;
+            margin: 20px 0;
+        }
+        
+        .tech-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: var(--secondary);
+        }
+        
+        .panic-button {
+            background: var(--danger);
+            color: white;
+            border-radius: 50%;
+            width: 120px;
+            height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin: 0 auto;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(231, 76, 60, 0.5);
+            transition: all 0.3s ease;
+        }
+        
+        .panic-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(231, 76, 60, 0.7);
+        }
+        
+        .benefit-card {
+            padding: 25px;
+            border-radius: 12px;
+            background: white;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.06);
+            height: 100%;
+            margin-bottom: 25px;
+            border-left: 4px solid var(--secondary);
+        }
+        
+        .benefit-icon {
+            font-size: 2rem;
+            color: var(--secondary);
+            margin-bottom: 15px;
+        }
+        
+        footer {
+            background: var(--dark);
+            color: white;
+            padding: 60px 0 30px;
+        }
+        
+        .language-flag {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            margin: 0 5px;
+        }
+        
+        .btn-primary {
+            background-color: var(--secondary);
+            border-color: var(--secondary);
+            padding: 12px 25px;
+            font-weight: 600;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2980b9;
+            border-color: #2980b9;
+        }
+        
+        .highlight {
+            color: var(--secondary);
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-shield-alt me-2"></i>
+                <strong>Tourist Shield</strong>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#overview">Overview</a>
+                    </li>
+                    <li class="nav-item">
+                                <a class="nav-link" href="iot.html">IOT</a>
+                            </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="sos.html">SOS</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#impact">Impact</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="dashboard.html">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="demo.html">Demo</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="Tourist Shield.apk">Download</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="btn btn-outline-light ms-2" href="#" data-bs-toggle="modal" data-bs-target="#loginModal">Login</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8 mx-auto">
+                    <h1 class="display-4 fw-bold mb-4">Smart Tourist Safety Monitoring & Response System</h1>
+                    <p class="lead mb-4">Leveraging AI, Blockchain, and Geo-Fencing technologies to ensure tourist safety across India</p>
+                    <div class="d-flex justify-content-center gap-3 flex-wrap">
+                        <a href="#demo" class="btn btn-primary btn-lg">View Demo</a>
+                        <a href="document.html" class="btn btn-outline-light btn-lg">Access</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="overview" class="section">
+        <div class="container">
+            <h2 class="section-title">System Overview</h2>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="feature-card card">
+                        <img src="https://images.unsplash.com/photo-1563013541-7d5b3749e53d?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" class="feature-img" alt="Digital ID">
+                        <div class="card-body text-center p-4">
+                            <i class="fas fa-id-card tech-icon"></i>
+                            <h3>Digital Tourist ID</h3>
+                            <p>Blockchain-based secure digital identity for tourists with verified KYC details and trip itinerary.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="feature-card card">
+                        <img src="https://images.unsplash.com/photo-1512428559087-560fa5ceab42?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" class="feature-img" alt="Mobile App">
+                        <div class="card-body text-center p-4">
+                            <i class="fas fa-mobile-alt tech-icon"></i>
+                            <h3>Mobile Application</h3>
+                            <p>Multi-lingual app with safety score, geo-fencing alerts, and panic button for emergencies.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="feature-card card">
+                        <img src="https://images.unsplash.com/photo-1581092580497-e0d23cbdf1dc?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" class="feature-img" alt="AI Monitoring">
+                        <div class="card-body text-center p-4">
+                            <i class="fas fa-brain tech-icon"></i>
+                            <h3>AI Monitoring</h3>
+                            <p>AI-powered anomaly detection to identify unusual patterns and potential distress situations.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="impact" class="section bg-light">
+        <div class="container">
+            <h2 class="section-title">Impact on Target Audience</h2>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="impact-card">
+                        <i class="fas fa-user impact-icon"></i>
+                        <h4>Tourists</h4>
+                        <p>Enhanced safety and confidence to explore more destinations, with peace of mind for themselves and their families.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="impact-card">
+                        <i class="fas fa-users impact-icon"></i>
+                        <h4>Local Communities</h4>
+                        <p>Economic empowerment through increased tourist spending in previously avoided areas.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="impact-card">
+                        <i class="fas fa-hotel impact-icon"></i>
+                        <h4>Tourism Industry</h4>
+                        <p>Enhanced reputation for safety leads to increased bookings and longer stays.</p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="impact-card">
+                        <i class="fas fa-shield-alt impact-icon"></i>
+                        <h4>Law Enforcement</h4>
+                        <p>Improved response times and better resource allocation based on real-time data.</p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="impact-card">
+                        <i class="fas fa-globe-asia impact-icon"></i>
+                        <h4>Government</h4>
+                        <p>Data-driven decision making for tourism development and infrastructure planning.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="demo" class="section">
+        <div class="container">
+            <h2 class="section-title">Interactive Demo</h2>
+            
+            <div class="dashboard-container">
+                <div class="dashboard-header">
+                    <h4 class="mb-0"><i class="fas fa-tachometer-alt me-2"></i> Police Monitoring Dashboard</h4>
+                </div>
+                <div class="p-4">
+                    <div class="row mb-4">
+                        <div class="col-md-3">
+                            <div class="stat-card">
+                                <h5>Active Tourists</h5>
+                                <h2 class="text-primary">1,243</h2>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-card">
+                                <h5>Today's Alerts</h5>
+                                <h2 class="text-warning">17</h2>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-card">
+                                <h5>Response Time</h5>
+                                <h2 class="text-success">9.2 min</h2>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-card">
+                                <h5>Risk Zones</h5>
+                                <h2 class="text-danger">4</h2>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row align-items-center">
+                        <div class="col-md-6">
+                            <img src="https://images.unsplash.com/photo-1581092580497-e0d23cbdf1dc?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" class="app-screen img-fluid" alt="Dashboard Map">
+                        </div>
+                        <div class="col-md-6">
+                            <h4>Real-time Monitoring</h4>
+                            <p>Our dashboard provides law enforcement with real-time insights into tourist movements, safety scores, and potential risk situations.</p>
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item"><i class="fas fa-check-circle text-success me-2"></i> Live tourist heatmaps</li>
+                                <li class="list-group-item"><i class="fas fa-check-circle text-success me-2"></i> Alert management system</li>
+                                <li class="list-group-item"><i class="fas fa-check-circle text-success me-2"></i> Automated E-FIR generation</li>
+                                <li class="list-group-item"><i class="fas fa-check-circle text-success me-2"></i> Resource allocation tools</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            
+        </div>
+    </section>
+
+    <section id="benefits" class="section bg-light">
+        <div class="container">
+            <h2 class="section-title">Benefits of the Solution</h2>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="benefit-card">
+                        <i class="fas fa-hand-holding-heart benefit-icon"></i>
+                        <h4>Social Benefits</h4>
+                        <p>Reduced crime against tourists, enhanced community policing, cultural preservation, and inclusive tourism for all travelers.</p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="benefit-card">
+                        <i class="fas fa-chart-line benefit-icon"></i>
+                        <h4>Economic Benefits</h4>
+                        <p>Increased tourism revenue, reduced economic losses from incidents, new business opportunities, and infrastructure development.</p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="benefit-card">
+                        <i class="fas fa-leaf benefit-icon"></i>
+                        <h4>Environmental Benefits</h4>
+                        <p>Sustainable tourism distribution, reduced search & rescue operations, and data-driven conservation efforts.</p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="benefit-card">
+                        <i class="fas fa-cogs benefit-icon"></i>
+                        <h4>Technological Benefits</h4>
+                        <p>Digital transformation of tourism safety infrastructure, knowledge transfer, and innovation ecosystem development.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-5">
+                <div class="row">
+                    <div class="col-md-8 mx-auto">
+                        <img src="https://images.unsplash.com/photo-1578662996442-48f60103fc96?ixlib=rb-4.0.3&auto=format&fit=crop&w=900&q=80" class="img-fluid rounded" alt="Tourist enjoying safe travel">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <section id="download" class="section">
+        <div class="container text-center">
+            <h2 class="section-title">Get Started with Tourist Shield</h2>
+            <p class="lead mb-5">Download our mobile app to stay safe and connected during your travels. Available for Android devices.</p>
+            <div class="row align-items-center justify-content-center">
+                <div class="col-lg-4 text-center text-lg-end">
+                    <img src="https://images.unsplash.com/photo-1601784551446-20c9e07cdbf1?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" class="app-screen" style="max-width: 250px;" alt="App Screenshot">
+                </div>
+                <div class="col-lg-5 text-center text-lg-start mt-4 mt-lg-0">
+                     <h4>Direct Download for Android</h4>
+                     <p>Click the button below to download the application package (APK) directly to your Android device.</p>
+
+                     <a href="Tourist Shield.apk" download class="btn btn-primary btn-lg">
+                         <i class="fas fa-download me-2"></i>
+                         Download APK File
+                     </a>
+                     
+                     <p class="text-muted mt-3"><small>You may need to enable installation from "Unknown Sources" in your Android settings.</small></p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <footer>
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <h5>Tourist Shield</h5>
+                    <p>Ensuring tourist safety through cutting-edge technology and rapid response systems.</p>
+                    <div class="d-flex mt-3">
+                        <img src="https://flagcdn.com/w40/in.png" class="language-flag" alt="Hindi">
+                        <img src="https://flagcdn.com/w40/gb.png" class="language-flag" alt="English">
+                        <img src="https://flagcdn.com/w40/bd.png" class="language-flag" alt="Bengali">
+                        <img src="https://flagcdn.com/w40/tn.png" class="language-flag" alt="Tamil">
+                        <span class="ms-2">+6 more</span>
+                    </div>
+                </div>
+                <div class="col-md-2 mb-4">
+                    <h5>Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#overview" class="text-light">Overview</a></li>
+                        <li><a href="#features" class="text-light">Features</a></li>
+                        <li><a href="#impact" class="text-light">Impact</a></li>
+                        <li><a href="#demo" class="text-light">Demo</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <h5>Contact</h5>
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-map-marker-alt me-2"></i> Hisar (Haryana), India</li>
+                        <li><i class="fas fa-phone me-2"></i> +91 8307759394</li>
+                        <li><i class="fas fa-envelope me-2"></i> touristshield@gmail.com</li>
+                    </ul>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <h5>Follow Us</h5>
+                    <div class="d-flex gap-3 mt-3">
+                        <a href="#" class="text-light"><i class="fab fa-facebook-f fa-lg"></i></a>
+                        <a href="#" class="text-light"><i class="fab fa-twitter fa-lg"></i></a>
+                        <a href="#" class="text-light"><i class="fab fa-instagram fa-lg"></i></a>
+                        <a href="#" class="text-light"><i class="fab fa-linkedin-in fa-lg"></i></a>
+                    </div>
+                </div>
+            </div>
+            <hr class="bg-light">
+            <div class="text-center">
+                <p class="mb-0">&copy; 2025 Tourist Shield. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <div class="modal fade" id="loginModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Login to Tourist Shield</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <div class="mb-3">
+                            <label for="loginEmail" class="form-label">Email address</label>
+                            <input type="email" class="form-control" id="loginEmail">
+                        </div>
+                        <div class="mb-3">
+                            <label for="loginPassword" class="form-label">Password</label>
+                            <input type="password" class="form-control" id="loginPassword">
+                        </div>
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input" id="rememberMe">
+                            <label class="form-check-label" for="rememberMe">Remember me</label>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Login</button>
+                    </form>
+                    <div class="text-center mt-3">
+                        <p class="mb-0">Don't have an account? <a href="#" class="text-primary">Sign up</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Simple animation for elements when they come into view
+        document.addEventListener('DOMContentLoaded', function() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = 1;
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, { threshold: 0.1 });
+            
+            // Observe all feature cards and impact cards
+            document.querySelectorAll('.feature-card, .impact-card, .benefit-card').forEach(card => {
+                card.style.opacity = 0;
+                card.style.transform = 'translateY(20px)';
+                card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                observer.observe(card);
+            });
+            
+            // Panic button simulation
+            const panicButton = document.querySelector('.panic-button');
+            panicButton.addEventListener('click', function() {
+                alert('Emergency alert triggered! Authorities and your emergency contacts have been notified with your current location.');
+            });
+        });
+    </script>
+</body>
+</html>

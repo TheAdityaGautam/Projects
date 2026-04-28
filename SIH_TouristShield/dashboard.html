@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tourism & Police Dashboard | Suraksha Yatra</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--dark);
+            line-height: 1.6;
+            background-color: #f8f9fa;
+            font-size: 0.9rem;
+        }
+        
+        .dashboard-header {
+            background: linear-gradient(rgba(44, 62, 80, 0.9), rgba(44, 62, 80, 0.9)), url('https://images.unsplash.com/photo-1450101499163-c8848c66ca85?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        
+        .dashboard-card {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: none;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            margin-bottom: 20px;
+            height: 50%;
+        }
+        
+        .dashboard-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        }
+        
+        .card-header-custom {
+            background: var(--primary);
+            color: white;
+            padding: 12px 15px;
+            border-bottom: 0;
+            font-size: 0.95rem;
+        }
+        
+        .stats-box {
+            text-align: center;
+            padding: 15px;
+        }
+        
+        .stats-number {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 0;
+        }
+        
+        .stats-label {
+            color: #bdc3c7;
+            font-size: 0.8rem;
+        }
+        
+        .alert-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .alert-high {
+            background-color: var(--danger);
+        }
+        
+        .alert-medium {
+            background-color: var(--warning);
+        }
+        
+        .alert-low {
+            background-color: var(--secondary);
+        }
+        
+        .alert-resolved {
+            background-color: var(--success);
+        }
+        
+        .risk-badge {
+            padding: 4px 8px;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .risk-high {
+            background: rgba(231, 76, 60, 0.2);
+            color: var(--danger);
+        }
+        
+        .risk-medium {
+            background: rgba(243, 156, 18, 0.2);
+            color: var(--warning);
+        }
+        
+        .risk-low {
+            background: rgba(46, 204, 113, 0.2);
+            color: var(--success);
+        }
+        
+        .user-status {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 6px;
+        }
+        
+        .status-online {
+            background-color: var(--success);
+        }
+        
+        .status-offline {
+            background-color: #95a5a6;
+        }
+        
+        .status-warning {
+            background-color: var(--warning);
+        }
+        
+        .status-danger {
+            background-color: var(--danger);
+        }
+        
+        .map-container {
+            border-radius: 8px;
+            overflow: hidden;
+            height: 300px;
+            background: #eef2f7;
+            position: relative;
+        }
+        
+        .map-overlay {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: white;
+            padding: 10px;
+            border-radius: 6px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            z-index: 1000;
+            font-size: 0.8rem;
+        }
+        
+        .alert-timeline {
+            position: relative;
+            padding-left: 25px;
+            margin: 15px 0;
+        }
+        
+        .alert-timeline:before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 3px;
+            background: #ecf0f1;
+            border-radius: 2px;
+        }
+        
+        .alert-item {
+            position: relative;
+            margin-bottom: 15px;
+            padding-left: 15px;
+        }
+        
+        .alert-item:before {
+            content: '';
+            position: absolute;
+            left: -28px;
+            top: 5px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--secondary);
+            border: 3px solid #f8f9fa;
+        }
+        
+        .alert-content {
+            background: white;
+            padding: 12px;
+            border-radius: 6px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
+        }
+        
+        .nav-pills .nav-link.active {
+            background-color: var(--secondary);
+        }
+        
+        .btn-primary {
+            background-color: var(--secondary);
+            border-color: var(--secondary);
+            font-weight: 600;
+            font-size: 0.85rem;
+            padding: 6px 12px;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2980b9;
+            border-color: #2980b9;
+        }
+        
+        .main-content {
+            padding: 20px;
+            background: #f8f9fa;
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--danger);
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 0.65rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* Emergency Section Styles */
+        .emergency-section {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.25);
+        }
+        
+        .emergency-btn {
+            background: white;
+            color: #e74c3c;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+            font-size: 0.85rem;
+        }
+        
+        .emergency-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            color: #c0392b;
+        }
+        
+        .emergency-btn i {
+            margin-right: 8px;
+            font-size: 1rem;
+        }
+        
+        .quick-contact-card {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            height: 100%;
+            transition: all 0.3s ease;
+            border: 1px solid #eee;
+        }
+        
+        .quick-contact-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+        }
+        
+        .quick-contact-card i {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            display: block;
+        }
+        
+        .contact-number {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--dark);
+            margin: 8px 0;
+            text-decoration: none;
+            display: block;
+        }
+        
+        .contact-number:hover {
+            color: var(--secondary);
+        }
+        
+        .contact-label {
+            color: #7f8c8d;
+            font-size: 0.8rem;
+        }
+        
+        .helpline-grid {
+            margin-top: 15px;
+        }
+        
+        .navbar-brand {
+            font-size: 1.1rem;
+        }
+        
+        .nav-link {
+            font-size: 0.85rem;
+            padding: 8px 15px;
+        }
+        
+        .sidebar {
+            background: var(--primary);
+            color: white;
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            overflow-y: auto;
+            padding-top: 15px;
+        }
+        
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            padding: 10px 15px;
+            border-left: 3px solid transparent;
+            margin-bottom: 5px;
+        }
+        
+        .sidebar .nav-link:hover, .sidebar .nav-link.active {
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+            border-left-color: var(--secondary);
+        }
+        
+        .sidebar .nav-link i {
+            width: 20px;
+            text-align: center;
+            margin-right: 8px;
+            font-size: 0.9rem;
+        }
+        
+        .compact-table th, .compact-table td {
+            padding: 8px 10px;
+            font-size: 0.85rem;
+        }
+        
+        .accordion-button {
+            padding: 10px 15px;
+            font-size: 0.85rem;
+        }
+        
+        .accordion-body {
+            padding: 12px 15px;
+            font-size: 0.85rem;
+        }
+        
+        .badge {
+            font-size: 0.75rem;
+            padding: 4px 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row g-0">
+            <div class="col-lg-2 col-md-3 sidebar">
+                <div class="p-3">
+                    <a class="navbar-brand text-white" href="#">
+                        <i class="fas fa-shield-alt me-2"></i>
+                        <strong>Suraksha Yatra</strong>
+                    </a>
+                </div>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#">
+                            <i class="fas fa-tachometer-alt"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">
+                            <i class="fas fa-map-marked-alt"></i> Live Map
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">
+                            <i class="fas fa-users"></i> Tourist Management
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">
+                            <i class="fas fa-id-card"></i> Digital IDs
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">
+                            <i class="fas fa-exclamation-triangle"></i> Alerts & Incidents
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">
+                            <i class="fas fa-file-alt"></i> E-FIR Management
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">
+                            <i class="fas fa-chart-bar"></i> Analytics
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">
+                            <i class="fas fa-broadcast-tower"></i> IoT Devices
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">
+                            <i class="fas fa-phone-alt"></i> Emergency Contacts
+                        </a>
+                    </li>
+                    <li class="nav-item mt-4">
+                        <a class="nav-link" href="#">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="col-lg-10 col-md-9">
+                <nav class="navbar navbar-expand-lg navbar-light bg-light border-bottom sticky-top py-2">
+                    <div class="container-fluid">
+                        <h5 class="mb-0">Authority Dashboard</h5>
+                        <div class="d-flex align-items-center ms-auto">
+                             <div class="dropdown me-2">
+                                <button class="btn btn-light position-relative p-2" type="button" id="notificationDropdown" data-bs-toggle="dropdown">
+                                    <i class="fas fa-bell"></i>
+                                    <span class="notification-badge">3</span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="notificationDropdown">
+                                    <li><h6 class="dropdown-header">New Alerts</h6></li>
+                                    <li><a class="dropdown-item" href="#">New high-priority alert in Manali</a></li>
+                                    <li><a class="dropdown-item" href="#">2 new tourists registered in Rishikesh</a></li>
+                                    <li><a class="dropdown-item" href="#">Suspicious activity detected in Goa</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item text-center" href="#">View All Alerts</a></li>
+                                </ul>
+                            </div>
+                            <div class="dropdown">
+                                <button class="btn btn-light dropdown-toggle py-2" type="button" id="userDropdown" data-bs-toggle="dropdown">
+                                    <i class="fas fa-user-circle me-2"></i>Admin Officer
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                                    <li><a class="dropdown-item" href="#"><i class="fas fa-user me-2"></i>Profile</a></li>
+                                    <li><a class="dropdown-item" href="#"><i class="fas fa-cog me-2"></i>Settings</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item" href="#"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </nav>
+
+                <div class="main-content">
+                    <!-- Emergency Quick Action Section -->
+                    <div class="emergency-section">
+                        <div class="row align-items-center">
+                            <div class="col-md-8">
+                                <h4 class="mb-1"><i class="fas fa-exclamation-circle me-2"></i>Emergency Assistance</h4>
+                                <p class="mb-0 small">Immediate help is available 24/7. Contact emergency services with one click.</p>
+                            </div>
+                            <div class="col-md-4 text-md-end">
+                                <button class="emergency-btn">
+                                    <i class="fas fa-phone-alt"></i> Call Emergency: 112
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="dashboard-header mb-3">
+                        <div class="row align-items-center">
+                            <div class="col-md-6">
+                                <h4 class="mb-1">Tourism & Police Oversight</h4>
+                                <p class="mb-0 small text-white-50">Monitor tourist safety in real-time and manage incidents efficiently.</p>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="row">
+                                    <div class="col-4 text-center">
+                                        <p class="stats-number">2,847</p>
+                                        <p class="stats-label">Active Tourists</p>
+                                    </div>
+                                    <div class="col-4 text-center">
+                                        <p class="stats-number">43</p>
+                                        <p class="stats-label">Active Alerts</p>
+                                    </div>
+                                    <div class="col-4 text-center">
+                                        <p class="stats-number">12</p>
+                                        <p class="stats-label">Today's Incidents</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-lg-8">
+                            <div class="dashboard-card">
+                                <div class="card-header-custom d-flex justify-content-between align-items-center">
+                                    <h6 class="mb-0"><i class="fas fa-map-marked-alt me-2"></i>Live Tourist Heat Map</h6>
+                                    <div>
+                                        <button class="btn btn-sm btn-outline-light me-1">
+                                            <i class="fas fa-layer-group"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-light">
+                                            <i class="fas fa-filter"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="card-body p-0">
+                                    <div class="map-container">
+                                        <div class="w-100 h-100 d-flex align-items-center justify-content-center">
+                                            <div class="text-center">
+                                                <i class="fas fa-map-marked-alt fa-3x text-muted mb-2"></i>
+                                                <h6>Interactive Map View</h6>
+                                                <p class="text-muted small">Real-time tourist clusters and heat maps</p>
+                                                <div class="map-overlay">
+                                                    <h6 class="mb-1">Map Legend</h6>
+                                                    <div class="d-flex align-items-center mb-1 small"><span class="alert-indicator alert-high me-1"></span>High Risk</div>
+                                                    <div class="d-flex align-items-center mb-1 small"><span class="alert-indicator alert-medium me-1"></span>Medium Risk</div>
+                                                    <div class="d-flex align-items-center mb-1 small"><span class="alert-indicator alert-low me-1"></span>Low Risk</div>
+                                                    <div class="d-flex align-items-center small"><span class="alert-indicator alert-resolved me-1"></span>Safe Zone</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="dashboard-card">
+                                <div class="card-header-custom d-flex justify-content-between align-items-center">
+                                    <h6 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Recent Alerts</h6>
+                                    <a href="#" class="btn btn-sm btn-outline-light">View All</a>
+                                </div>
+                                <div class="card-body p-2">
+                                    <div class="alert-timeline">
+                                        <div class="alert-item">
+                                            <div class="alert-content">
+                                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                                    <div>
+                                                        <span class="alert-indicator alert-high"></span>
+                                                        <strong class="small">High Priority: Location Drop-off</strong>
+                                                    </div>
+                                                    <span class="badge bg-danger">New</span>
+                                                </div>
+                                                <p class="mb-1 small text-muted">Tourist: Sarah Johnson (ID: TJ-7842) | Last Location: Manali, HP</p>
+                                                <p class="mb-2 small text-muted">Time: 14:23 PM (15 minutes ago)</p>
+                                                <div class="d-flex">
+                                                    <button class="btn btn-sm btn-outline-danger me-2">View Details</button>
+                                                    <button class="btn btn-sm btn-outline-secondary">Acknowledge</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="alert-item">
+                                            <div class="alert-content">
+                                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                                    <div>
+                                                        <span class="alert-indicator alert-medium"></span>
+                                                        <strong class="small">Medium Priority: Geo-fence Breach</strong>
+                                                    </div>
+                                                    <span class="badge bg-warning text-dark">Ongoing</span>
+                                                </div>
+                                                <p class="mb-1 small text-muted">Tourist: Michael Chen (ID: MC-1985) | Location: Rishikesh, UK</p>
+                                                <p class="mb-2 small text-muted">Time: 13:55 PM (48 minutes ago)</p>
+                                                <div class="d-flex">
+                                                    <button class="btn btn-sm btn-outline-warning me-2">Track Tourist</button>
+                                                    <button class="btn btn-sm btn-outline-secondary">Send Message</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-lg-4">
+                            <div class="dashboard-card">
+                                <div class="card-header-custom">
+                                    <h6 class="mb-0"><i class="fas fa-chart-pie me-2"></i>Alerts by Priority</h6>
+                                </div>
+                                <div class="card-body text-center p-3" style="height: 200px;">
+                                    <canvas id="priorityChart"></canvas>
+                                </div>
+                            </div>
+                            
+                            <div class="dashboard-card">
+                                <div class="card-header-custom">
+                                    <h6 class="mb-0"><i class="fas fa-user-shield me-2"></i>Monitored Tourists</h6>
+                                </div>
+                                <div class="card-body p-0">
+                                    <div class="table-responsive">
+                                        <table class="table table-sm compact-table mb-0">
+                                            <tbody>
+                                                <tr>
+                                                    <td><span class="user-status status-danger"></span>Sarah Johnson</td>
+                                                    <td class="text-end"><span class="risk-badge risk-high">High</span></td>
+                                                </tr>
+                                                <tr>
+                                                    <td><span class="user-status status-warning"></span>Michael Chen</td>
+                                                    <td class="text-end"><span class="risk-badge risk-medium">Medium</span></td>
+                                                </tr>
+                                                <tr>
+                                                    <td><span class="user-status status-online"></span>Peter Jones</td>
+                                                    <td class="text-end"><span class="risk-badge risk-low">Low</span></td>
+                                                </tr>
+                                                <tr>
+                                                    <td><span class="user-status status-offline"></span>Maria Garcia</td>
+                                                    <td class="text-end"><span class="risk-badge risk-low">Low</span></td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div class="card-footer bg-light text-center py-2">
+                                    <a href="#" class="small text-decoration-none">View All Monitored Tourists</a>
+                                </div>
+                            </div>
+                            
+                            <!-- Emergency Contacts Section -->
+                            <div class="dashboard-card">
+                                <div class="card-header-custom">
+                                    <h6 class="mb-0"><i class="fas fa-phone-alt me-2"></i>Emergency Helplines</h6>
+                                </div>
+                                <div class="card-body p-2">
+                                    <div class="helpline-grid">
+                                        <div class="row g-2">
+                                            <div class="col-6">
+                                                <div class="quick-contact-card">
+                                                    <i class="fas fa-universal-access text-danger"></i>
+                                                    <a href="tel:112" class="contact-number">112</a>
+                                                    <div class="contact-label">National Emergency</div>
+                                                </div>
+                                            </div>
+                                            <div class="col-6">
+                                                <div class="quick-contact-card">
+                                                    <i class="fas fa-shield-alt text-primary"></i>
+                                                    <a href="tel:100" class="contact-number">100</a>
+                                                    <div class="contact-label">Police</div>
+                                                </div>
+                                            </div>
+                                            <div class="col-6">
+                                                <div class="quick-contact-card">
+                                                    <i class="fas fa-fire-extinguisher text-warning"></i>
+                                                    <a href="tel:101" class="contact-number">101</a>
+                                                    <div class="contact-label">Fire Brigade</div>
+                                                </div>
+                                            </div>
+                                            <div class="col-6">
+                                                <div class="quick-contact-card">
+                                                    <i class="fas fa-ambulance text-success"></i>
+                                                    <a href="tel:108" class="contact-number">108</a>
+                                                    <div class="contact-label">Ambulance</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mt-3 pt-2 border-top">
+                                        <button class="btn btn-sm btn-outline-primary w-100" type="button" data-bs-toggle="collapse" data-bs-target="#regionalContacts">
+                                            <i class="fas fa-chevron-down me-1"></i> Regional Contacts
+                                        </button>
+                                        <div class="collapse mt-2" id="regionalContacts">
+                                            <div class="small">
+                                                <p class="mb-1"><strong>North India:</strong> 104 (Health), 1077 (Disaster)</p>
+                                                <p class="mb-1"><strong>South India:</strong> 1099 (Tourist Help)</p>
+                                                <p class="mb-0"><strong>Tourist Helpline:</strong> 1363</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Chart.js - Alerts by Priority
+            const priorityCtx = document.getElementById('priorityChart').getContext('2d');
+            const priorityChart = new Chart(priorityCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['High', 'Medium', 'Low'],
+                    datasets: [{
+                        label: 'Alerts',
+                        data: [12, 19, 12],
+                        backgroundColor: [
+                            'rgba(231, 76, 60, 0.8)',
+                            'rgba(243, 156, 18, 0.8)',
+                            'rgba(52, 152, 219, 0.8)'
+                        ],
+                        borderColor: '#fff',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                boxWidth: 12,
+                                font: {
+                                    size: 10
+                                }
+                            }
+                        }
+                    },
+                    cutout: '60%'
+                }
+            });
+        });
+    </script>
+</body>
+</html>

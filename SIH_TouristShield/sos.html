@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emergency Panic Button - Suraksha Yatra</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .navbar {
+            background: var(--primary);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .panic-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            text-align: center;
+        }
+        
+        .panic-button {
+            background: var(--danger);
+            color: white;
+            border-radius: 50%;
+            width: 250px;
+            height: 250px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.5rem;
+            margin: 2rem auto;
+            cursor: pointer;
+            box-shadow: 0 0 30px rgba(231, 76, 60, 0.6);
+            transition: all 0.3s ease;
+            border: none;
+            position: relative;
+        }
+        
+        .panic-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 40px rgba(231, 76, 60, 0.8);
+        }
+        
+        .panic-button:active {
+            transform: scale(0.95);
+            box-shadow: 0 0 50px rgba(231, 76, 60, 1);
+        }
+        
+        .panic-button.pressed {
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { 
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.7);
+            }
+            70% { 
+                transform: scale(1);
+                box-shadow: 0 0 0 30px rgba(231, 76, 60, 0);
+            }
+            100% { 
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(231, 76, 60, 0);
+            }
+        }
+        
+        .panic-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+        
+        .emergency-contacts {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+        
+        .contact-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            width: 200px;
+            text-align: center;
+        }
+        
+        .contact-icon {
+            font-size: 2rem;
+            color: var(--secondary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .instructions {
+            max-width: 600px;
+            margin: 2rem auto;
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .status-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 1rem;
+            background: var(--warning);
+            color: white;
+            text-align: center;
+            display: none;
+            z-index: 1000;
+        }
+        
+        .location-status {
+            margin: 1rem 0;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 8px;
+            display: none;
+        }
+        
+        .countdown {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--danger);
+            margin: 1rem 0;
+            display: none;
+        }
+        
+        footer {
+            background: var(--dark);
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+            margin-top: auto;
+        }
+        
+        @media (max-width: 768px) {
+            .panic-button {
+                width: 200px;
+                height: 200px;
+            }
+            
+            .panic-icon {
+                font-size: 3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Status Bar -->
+    <div class="status-bar" id="statusBar">
+        <i class="fas fa-exclamation-triangle me-2"></i>
+        <span id="statusText">Emergency alert will be triggered in <span id="countdown">5</span> seconds</span>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-shield-alt me-2"></i>
+                <strong>Suraksha Yatra</strong>
+            </a>
+            <div class="ms-auto">
+                <a href="index.html" class="btn btn-outline-light">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Safety
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Panic Container -->
+    <div class="panic-container">
+        <div class="container">
+            <h1 class="display-4 fw-bold mb-3">Emergency Assistance</h1>
+            <p class="lead mb-4">Press the button below in case of emergency to alert authorities and your emergency contacts</p>
+            
+            <div class="panic-button" id="panicButton">
+                <i class="fas fa-bell panic-icon"></i>
+                <span>EMERGENCY<br>PANIC BUTTON</span>
+            </div>
+            
+            <div class="countdown" id="countdownElement">5</div>
+            
+            <div class="location-status" id="locationStatus">
+                <i class="fas fa-map-marker-alt me-2"></i>
+                <span id="locationText">Getting your location...</span>
+            </div>
+            
+            <div class="instructions">
+                <h3><i class="fas fa-info-circle me-2"></i>What happens when you press the button?</h3>
+                <ul class="list-group list-group-flush mt-3">
+                    <li class="list-group-item">1. Your location will be immediately shared with nearby authorities</li>
+                    <li class="list-group-item">2. Your emergency contacts will be notified with your location</li>
+                    <li class="list-group-item">3. The nearest police unit will be dispatched to your location</li>
+                    <li class="list-group-item">4. You will receive a confirmation call from emergency services</li>
+                </ul>
+                
+                <div class="alert alert-warning mt-4">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Only use in real emergencies.</strong> False alerts may lead to legal consequences.
+                </div>
+            </div>
+            
+            <div class="emergency-contacts mt-5">
+                <div class="contact-card">
+                    <i class="fas fa-police-car contact-icon"></i>
+                    <h5>Local Police</h5>
+                    <p>100</p>
+                </div>
+                <div class="contact-card">
+                    <i class="fas fa-ambulance contact-icon"></i>
+                    <h5>Ambulance</h5>
+                    <p>108</p>
+                </div>
+                <div class="contact-card">
+                    <i class="fas fa-fire-extinguisher contact-icon"></i>
+                    <h5>Fire Department</h5>
+                    <p>101</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p class="mb-2">Suraksha Yatra - Tourist Safety Monitoring & Response System</p>
+            <p class="mb-0">&copy; 2023 Ministry of Tourism, Government of India. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const panicButton = document.getElementById('panicButton');
+            const statusBar = document.getElementById('statusBar');
+            const statusText = document.getElementById('statusText');
+            const countdownElement = document.getElementById('countdownElement');
+            const countdownText = document.getElementById('countdown');
+            const locationStatus = document.getElementById('locationStatus');
+            const locationText = document.getElementById('locationText');
+            
+            let countdown;
+            let secondsLeft = 5;
+            let emergencyTriggered = false;
+            
+            // Function to get user's location
+            function getLocation() {
+                if (navigator.geolocation) {
+                    navigator.geolocation.getCurrentPosition(
+                        showPosition,
+                        showError,
+                        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+                    );
+                } else {
+                    locationText.innerHTML = "Geolocation is not supported by this browser.";
+                    locationStatus.style.display = 'block';
+                }
+            }
+            
+            function showPosition(position) {
+                const latitude = position.coords.latitude;
+                const longitude = position.coords.longitude;
+                
+                // Use reverse geocoding to get address (simulated here)
+                locationText.innerHTML = `Location found: ${latitude.toFixed(6)}, ${longitude.toFixed(6)}`;
+                locationStatus.style.display = 'block';
+            }
+            
+            function showError(error) {
+                switch(error.code) {
+                    case error.PERMISSION_DENIED:
+                        locationText.innerHTML = "Location access denied. Using approximate location from network.";
+                        break;
+                    case error.POSITION_UNAVAILABLE:
+                        locationText.innerHTML = "Location information unavailable.";
+                        break;
+                    case error.TIMEOUT:
+                        locationText.innerHTML = "Location request timeout.";
+                        break;
+                    case error.UNKNOWN_ERROR:
+                        locationText.innerHTML = "An unknown error occurred.";
+                        break;
+                }
+                locationStatus.style.display = 'block';
+            }
+            
+            // Function to trigger emergency alert
+            function triggerEmergency() {
+                if (emergencyTriggered) return;
+                emergencyTriggered = true;
+                
+                // Show status bar
+                statusBar.style.display = 'block';
+                statusBar.style.background = 'var(--danger)';
+                statusText.innerHTML = '<i class="fas fa-bell me-2"></i>Emergency alert triggered! Help is on the way.';
+                
+                // Show countdown
+                countdownElement.style.display = 'block';
+                secondsLeft = 5;
+                
+                countdown = setInterval(function() {
+                    secondsLeft--;
+                    countdownElement.textContent = secondsLeft;
+                    
+                    if (secondsLeft <= 0) {
+                        clearInterval(countdown);
+                        countdownElement.style.display = 'none';
+                        
+                        // Simulate emergency services notification
+                        setTimeout(function() {
+                            alert('Emergency services have been notified with your location. Please stay where you are. You will receive a call shortly.');
+                        }, 1000);
+                    }
+                }, 1000);
+                
+                // Get user's location
+                getLocation();
+            }
+            
+            // Function to cancel emergency
+            function cancelEmergency() {
+                clearInterval(countdown);
+                emergencyTriggered = false;
+                statusBar.style.display = 'none';
+                countdownElement.style.display = 'none';
+                panicButton.classList.remove('pressed');
+                
+                alert('Emergency alert cancelled. Please confirm you are safe.');
+            }
+            
+            // Add event listeners
+            panicButton.addEventListener('click', function() {
+                if (!emergencyTriggered) {
+                    panicButton.classList.add('pressed');
+                    statusBar.style.display = 'block';
+                    statusBar.style.background = 'var(--warning)';
+                    
+                    // Start countdown to allow cancellation
+                    secondsLeft = 5;
+                    countdownElement.style.display = 'block';
+                    countdownElement.textContent = secondsLeft;
+                    
+                    countdown = setInterval(function() {
+                        secondsLeft--;
+                        countdownText.textContent = secondsLeft;
+                        
+                        if (secondsLeft <= 0) {
+                            triggerEmergency();
+                        }
+                    }, 1000);
+                    
+                    // Allow cancellation with second click
+                    panicButton.onclick = cancelEmergency;
+                }
+            });
+            
+            // Get location on page load (without emergency)
+            getLocation();
+        });
+    </script>
+</body>
+</html>

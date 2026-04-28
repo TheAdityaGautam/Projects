@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Anomaly Detection | Suraksha Yatra</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--dark);
+            line-height: 1.6;
+            background-color: #f8f9fa;
+        }
+        
+        .navbar {
+            background: var(--primary);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .hero-section {
+            background: linear-gradient(rgba(44, 62, 80, 0.8), rgba(44, 62, 80, 0.8)), url('https://images.unsplash.com/photo-1535378917046-61dffa469c6b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 100px 0;
+        }
+        
+        .feature-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: none;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 25px;
+            height: 100%;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .feature-icon {
+            width: 70px;
+            height: 70px;
+            background: rgba(52, 152, 219, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+        }
+        
+        .section-title {
+            position: relative;
+            margin-bottom: 40px;
+            font-weight: 700;
+        }
+        
+        .section-title:after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 4px;
+            background: var(--secondary);
+            margin: 15px auto 0;
+            border-radius: 2px;
+        }
+        
+        .btn-primary {
+            background-color: var(--secondary);
+            border-color: var(--secondary);
+            padding: 12px 25px;
+            font-weight: 600;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2980b9;
+            border-color: #2980b9;
+        }
+        
+        footer {
+            background: var(--dark);
+            color: white;
+            padding: 60px 0 30px;
+        }
+        
+        .anomaly-indicator {
+            display: inline-block;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+        
+        .anomaly-low {
+            background-color: var(--success);
+        }
+        
+        .anomaly-medium {
+            background-color: var(--warning);
+        }
+        
+        .anomaly-high {
+            background-color: var(--danger);
+        }
+        
+        .detection-visual {
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .alert-timeline {
+            position: relative;
+            padding-left: 30px;
+            margin: 40px 0;
+        }
+        
+        .alert-timeline:before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 4px;
+            background: var(--secondary);
+            border-radius: 2px;
+        }
+        
+        .alert-item {
+            position: relative;
+            margin-bottom: 30px;
+            padding-left: 20px;
+        }
+        
+        .alert-item:before {
+            content: '';
+            position: absolute;
+            left: -33px;
+            top: 5px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--secondary);
+            border: 4px solid white;
+            box-shadow: 0 0 0 2px var(--secondary);
+        }
+        
+        .alert-content {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+        
+        .algorithm-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 25px;
+            height: 100%;
+            transition: transform 0.3s ease;
+        }
+        
+        .algorithm-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stats-box {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        
+        .stats-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--secondary);
+            margin-bottom: 0;
+        }
+        
+        .stats-label {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        
+        .risk-map {
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-shield-alt me-2"></i>
+                <strong>Suraksha Yatra</strong>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="digital-id.html">Digital ID</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="mobile-app.html">Mobile App</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="ai-detection.html">AI Detection</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="dashboard.html">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="iot.html">IoT Integration</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container text-center">
+            <h1 class="display-4 fw-bold mb-4">AI-Based Anomaly Detection</h1>
+            <p class="lead mb-5">Advanced artificial intelligence that monitors tourist behavior patterns to detect potential safety issues in real-time</p>
+            <div class="row mt-5">
+                <div class="col-md-8 mx-auto">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <div class="stats-box">
+                                <p class="stats-number">98.3%</p>
+                                <p class="stats-label">Detection Accuracy</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="stats-box">
+                                <p class="stats-number">4.2s</p>
+                                <p class="stats-label">Average Response Time</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="stats-box">
+                                <p class="stats-number">12,847</p>
+                                <p class="stats-label">Incidents Prevented</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="py-5">
+        <div class="container">
+            <h2 class="section-title text-center">How Our AI Detection System Works</h2>
+            
+            <div class="row align-items-center mt-5">
+                <div class="col-lg-6">
+                    <img src="https://images.unsplash.com/photo-1555949963-aa79dcee981c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="AI Pattern Detection" class="img-fluid detection-visual">
+                </div>
+                <div class="col-lg-6">
+                    <h3>Continuous Behavioral Analysis</h3>
+                    <p>Our AI system continuously monitors and analyzes tourist behavior patterns to identify potential safety concerns before they escalate.</p>
+                    
+                    <div class="d-flex align-items-start mb-3">
+                        <div class="feature-icon me-4" style="width: 50px; height: 50px;">
+                            <i class="fas fa-route text-primary"></i>
+                        </div>
+                        <div>
+                            <h5>Route Deviation Detection</h5>
+                            <p>Identifies when tourists stray significantly from their planned itinerary or enter restricted areas.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex align-items-start mb-3">
+                        <div class="feature-icon me-4" style="width: 50px; height: 50px;">
+                            <i class="fas fa-clock text-primary"></i>
+                        </div>
+                        <div>
+                            <h5>Prolonged Inactivity Monitoring</h5>
+                            <p>Detects unusual periods of inactivity that may indicate distress or emergency situations.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex align-items-start mb-3">
+                        <div class="feature-icon me-4" style="width: 50px; height: 50px;">
+                            <i class="fas fa-map-marker-alt text-primary"></i>
+                        </div>
+                        <div>
+                            <h5>Location Drop-off Alerts</h5>
+                            <p>Immediately flags sudden disappearance from tracking systems in remote areas.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Detection Algorithms -->
+    <section class="py-5 bg-light">
+        <div class="container">
+            <h2 class="section-title text-center">Advanced Detection Algorithms</h2>
+            
+            <div class="row mt-5">
+                <div class="col-md-4 mb-4">
+                    <div class="algorithm-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-brain fa-2x text-primary"></i>
+                        </div>
+                        <h4>Machine Learning Models</h4>
+                        <p>Self-improving algorithms that learn from historical data to better predict and identify anomalies.</p>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-check text-success me-2"></i> Pattern recognition</li>
+                            <li><i class="fas fa-check text-success me-2"></i> Predictive analytics</li>
+                            <li><i class="fas fa-check text-success me-2"></i> Behavioral clustering</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="col-md-4 mb-4">
+                    <div class="algorithm-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-wave-square fa-2x text-primary"></i>
+                        </div>
+                        <h4>Geospatial Analysis</h4>
+                        <p>Advanced mapping technologies that correlate location data with known risk factors.</p>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-check text-success me-2"></i> Terrain risk assessment</li>
+                            <li><i class="fas fa-check text-success me-2"></i> Historical incident mapping</li>
+                            <li><i class="fas fa-check text-success me-2"></i> Real-time weather integration</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="col-md-4 mb-4">
+                    <div class="algorithm-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-chart-line fa-2x text-primary"></i>
+                        </div>
+                        <h4>Time-Series Analysis</h4>
+                        <p>Examines behavioral patterns over time to detect deviations from normal tourist activities.</p>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-check text-success me-2"></i> Activity rhythm analysis</li>
+                            <li><i class="fas fa-check text-success me-2"></i> Predictive timeline modeling</li>
+                            <li><i class="fas fa-check text-success me-2"></i> Pattern interruption detection</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Alert System -->
+    <section class="py-5">
+        <div class="container">
+            <h2 class="section-title text-center">Intelligent Alert System</h2>
+            
+            <div class="row mt-5">
+                <div class="col-lg-6">
+                    <h3>Multi-Level Alert Protocol</h3>
+                    <p>Our system implements a tiered alert system to ensure appropriate responses to different risk levels.</p>
+                    
+                    <div class="alert-item">
+                        <div class="alert-content">
+                            <span class="anomaly-indicator anomaly-high"></span>
+                            <strong>High Priority Alert</strong>
+                            <p>Immediate response required for critical situations like sudden location drop-offs or panic button activation.</p>
+                            <span class="badge bg-danger">Immediate Dispatch</span>
+                        </div>
+                    </div>
+                    
+                    <div class="alert-item">
+                        <div class="alert-content">
+                            <span class="anomaly-indicator anomaly-medium"></span>
+                            <strong>Medium Priority Alert</strong>
+                            <p>For situations like prolonged inactivity or significant route deviations that require verification.</p>
+                            <span class="badge bg-warning text-dark">Verification Required</span>
+                        </div>
+                    </div>
+                    
+                    <div class="alert-item">
+                        <div class="alert-content">
+                            <span class="anomaly-indicator anomaly-low"></span>
+                            <strong>Low Priority Alert</strong>
+                            <p>Minor anomalies that are logged for pattern analysis but don't require immediate intervention.</p>
+                            <span class="badge bg-success">Monitor Only</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-6">
+                    <img src="https://images.unsplash.com/photo-1581091226033-d5c48150dbaa?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Alert System" class="img-fluid risk-map">
+                    
+                    <div class="mt-4">
+                        <h4>Automated Response Protocol</h4>
+                        <p>When an anomaly is detected, our system automatically initiates appropriate response measures:</p>
+                        <ul>
+                            <li>Immediate notification to local authorities</li>
+                            <li>Alert to tourist's emergency contacts</li>
+                            <li>Activation of nearest response teams</li>
+                            <li>Creation of incident report for tracking</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Case Studies -->
+    <section class="py-5 bg-light">
+        <div class="container">
+            <h2 class="section-title text-center">Success Stories</h2>
+            
+            <div class="row mt-5">
+                <div class="col-md-6 mb-4">
+                    <div class="feature-card">
+                        <div class="card-body p-4">
+                            <div class="d-flex align-items-center mb-3">
+                                <span class="anomaly-indicator anomaly-high"></span>
+                                <h5 class="mb-0">Rapid Response in Mountain Region</h5>
+                            </div>
+                            <p>Our system detected a sudden location drop-off of a trekker in Himachal Pradesh. The AI identified the abnormal pattern and alerted authorities within seconds.</p>
+                            <p class="mb-1"><strong>Result:</strong> Rescue team dispatched within 8 minutes, tourist found with minor injuries and evacuated safely.</p>
+                            <span class="badge bg-success">Rescue Successful</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 mb-4">
+                    <div class="feature-card">
+                        <div class="card-body p-4">
+                            <div class="d-flex align-items-center mb-3">
+                                <span class="anomaly-indicator anomaly-medium"></span>
+                                <h5 class="mb-0">Prevented Getting Lost in Forest</h5>
+                            </div>
+                            <p>The AI detected a family deviating significantly from marked trails in a dense forest area and entering a high-risk zone with poor connectivity.</p>
+                            <p class="mb-1"><strong>Result:</strong> Alert sent to forest rangers who guided them back to safe path before they got completely lost.</p>
+                            <span class="badge bg-success">Incident Prevented</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 mb-4">
+                    <div class="feature-card">
+                        <div class="card-body p-4">
+                            <div class="d-flex align-items-center mb-3">
+                                <span class="anomaly-indicator anomaly-high"></span>
+                                <h5 class="mb-0">Medical Emergency Detection</h5>
+                            </div>
+                            <p>System identified prolonged inactivity of an elderly tourist combined with irregular movement patterns that suggested a possible health issue.</p>
+                            <p class="mb-1"><strong>Result:</strong> Medical team alerted, found tourist experiencing heart attack symptoms, timely treatment saved their life.</p>
+                            <span class="badge bg-success">Life Saved</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 mb-4">
+                    <div class="feature-card">
+                        <div class="card-body p-4">
+                            <div class="d-flex align-items-center mb-3">
+                                <span class="anomaly-indicator anomaly-medium"></span>
+                                <h5 class="mb-0">Theft Prevention</h5>
+                            </div>
+                            <p>AI detected unusual movement patterns around a tourist's belongings while they were briefly distracted at a crowded market.</p>
+                            <p class="mb-1"><strong>Result:</strong> Alert sent to tourist and nearby security, potential theft prevented before it occurred.</p>
+                            <span class="badge bg-success">Crime Prevented</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Call to Action -->
+    <section class="py-5 bg-primary text-white">
+        <div class="container text-center">
+            <h2 class="mb-4">Experience AI-Powered Safety</h2>
+            <p class="lead mb-4">Join thousands of tourists who travel with confidence using our advanced AI protection system</p>
+            <a href="mobile-app.html" class="btn btn-light btn-lg me-3">Download Safety App</a>
+            <a href="digital-id.html" class="btn btn-outline-light btn-lg">Register for Digital ID</a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <h5>Suraksha Yatra</h5>
+                    <p>AI-powered tourist safety system ensuring secure travels across India.</p>
+                    <div class="d-flex gap-3 mt-3">
+                        <a href="#" class="text-light"><i class="fab fa-facebook-f fa-lg"></i></a>
+                        <a href="#" class="text-light"><i class="fab fa-twitter fa-lg"></i></a>
+                        <a href="#" class="text-light"><i class="fab fa-instagram fa-lg"></i></a>
+                        <a href="#" class="text-light"><i class="fab fa-linkedin-in fa-lg"></i></a>
+                    </div>
+                </div>
+                <div class="col-md-2 mb-4">
+                    <h5>Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="index.html" class="text-light">Home</a></li>
+                        <li><a href="digital-id.html" class="text-light">Digital ID</a></li>
+                        <li><a href="mobile-app.html" class="text-light">Mobile App</a></li>
+                        <li><a href="ai-detection.html" class="text-light">AI Detection</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-2 mb-4">
+                    <h5>Resources</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#" class="text-light">Help Center</a></li>
+                        <li><a href="#" class="text-light">Privacy Policy</a></li>
+                        <li><a href="#" class="text-light">Terms of Service</a></li>
+                        <li><a href="#" class="text-light">Contact Us</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h5>Emergency Contacts</h5>
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-phone-alt me-2"></i> National Emergency: 112</li>
+                        <li><i class="fas fa-phone-alt me-2"></i> Police: 100</li>
+                        <li><i class="fas fa-phone-alt me-2"></i> Ambulance: 102</li>
+                        <li><i class="fas fa-phone-alt me-2"></i> Fire: 101</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-12 text-center mt-4">
+                    <p class="mb-0">&copy; 2023 Suraksha Yatra. All rights reserved.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap & JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Simple animation for stats counter
+        document.addEventListener('DOMContentLoaded', function() {
+            const counters = document.querySelectorAll('.stats-number');
+            const speed = 2000;
+            
+            counters.forEach(counter => {
+                const animate = () => {
+                    const value = +counter.getAttribute('data-target');
+                    const data = +counter.innerText;
+                    const time = value / speed;
+                    
+                    if (data < value) {
+                        counter.innerText = Math.ceil(data + time);
+                        setTimeout(animate, 1);
+                    } else {
+                        counter.innerText = value;
+                    }
+                };
+                
+                // Set data-target attributes for animation
+                if (counter.innerText === '98.3%') {
+                    counter.setAttribute('data-target', '98.3');
+                } else if (counter.innerText === '4.2s') {
+                    counter.setAttribute('data-target', '4.2');
+                } else if (counter.innerText === '12,847') {
+                    counter.setAttribute('data-target', '12847');
+                }
+                
+                animate();
+            });
+        });
+    </script>
+</body>
+</html>
